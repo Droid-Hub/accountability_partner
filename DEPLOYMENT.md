@@ -67,10 +67,20 @@ The app signs users in with Google and requests the `calendar.events` scope so t
 ### 2a. Create an OAuth client
 1. <https://console.cloud.google.com> → create (or pick) a project.
 2. **APIs & Services → Library** → enable **Google Calendar API**.
-3. **APIs & Services → OAuth consent screen** → External → fill app name/email → add scope `https://www.googleapis.com/auth/calendar.events` → add yourself as a **Test user** (so you can sign in before the app is verified).
-4. **APIs & Services → Credentials → Create credentials → OAuth client ID** → **Web application**.
+3. Configure the **Google Auth Platform** (formerly "OAuth consent screen"). In the **newer Console UI** this single wizard is split into sections — **Overview / Branding / Audience / Clients / Data Access / Verification Center**. Map the old steps as follows:
+
+   | Old step | New location |
+   |---|---|
+   | First-time setup (app name, support email) | **Overview → Get started**, and **Branding** |
+   | Choose **External** user type | **Audience** → set audience/user type to **External** |
+   | Add yourself as a **Test user** (sign in before verification) | **Audience → Test users → Add users** (while the app is in "Testing") |
+   | Add scope `https://www.googleapis.com/auth/calendar.events` | **Data Access → Add or remove scopes** |
+
+4. Create the OAuth client under **Clients → Create client → Web application** (formerly *APIs & Services → Credentials → Create credentials → OAuth client ID*):
    - **Authorized redirect URI:** `https://<your-reference-id>.supabase.co/auth/v1/callback`
    - Save the **Client ID** and **Client secret**.
+
+> If you still see the classic single-page **APIs & Services → OAuth consent screen** wizard, that older layout also works: External → app info → scopes → test users, then Credentials → OAuth client ID.
 
 ### 2b. Wire it into Supabase Auth
 1. Supabase dashboard → **Authentication → Providers → Google** → enable.
