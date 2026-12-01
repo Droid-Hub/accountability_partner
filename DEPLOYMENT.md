@@ -94,9 +94,13 @@ The app signs users in with Google and requests the `calendar.events` scope so t
 > If you still see the classic single-page **APIs & Services → OAuth consent screen** wizard, that older layout also works: External → app info → scopes → test users, then Credentials → OAuth client ID.
 
 ### 2b. Wire it into Supabase Auth
-1. Supabase dashboard → **Authentication → Providers → Google** → enable.
-2. Paste the **Client ID** and **Client secret** → Save.
-3. **Authentication → URL Configuration** → set **Site URL** to your Vercel URL (you'll get it in step 4 — come back and update it, or use `http://localhost:5173` for local testing first). Add both to **Redirect URLs**.
+The Auth section may appear in the sidebar as **Authentication** (older) or **Auth** / a lock icon (newer). The most reliable route is the direct URL (replace `<ref>` with your reference ID):
+
+1. **Providers** → `https://supabase.com/dashboard/project/<ref>/auth/providers?provider=Google` → expand **Google** → toggle **Enable Sign in with Google**.
+2. Paste the **Client ID** and **Client secret** → **Save**.
+3. **URL Configuration** → `https://supabase.com/dashboard/project/<ref>/auth/url-configuration` → set **Site URL** to your Vercel URL (you'll get it in step 4 — come back and update it, or use `http://localhost:5173` for local testing first) and add both to **Redirect URLs**.
+
+> Sidebar path if you prefer clicking: the **lock/shield icon → Sign In / Providers**, and **→ URL Configuration**.
 
 ---
 
