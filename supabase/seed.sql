@@ -1,0 +1,13 @@
+-- =====================================================================
+-- Seed data for Accountability Partner.
+-- Intentionally contains NO user data (no goals/tasks/incentives) so that
+-- re-running the seed can never overwrite a user's real accountability data.
+--
+-- The `allowlist` table is populated by the provision-access GitHub Action
+-- (from access/allowlist.yaml), NOT seeded here.
+--
+-- This file exists as a placeholder / documentation anchor. Add only
+-- global, non-user reference data here if the app grows to need it.
+-- =====================================================================
+
+-- (no rows)

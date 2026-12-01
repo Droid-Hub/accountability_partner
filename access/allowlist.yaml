@@ -1,0 +1,17 @@
+# ---------------------------------------------------------------------------
+# Approved users for the Accountability Partner app.
+#
+# To request access: add an entry below and open a Pull Request.
+# When a maintainer MERGES your PR, a GitHub Action (provision-access.yml)
+# upserts your entry into the Supabase `allowlist` table. You can then sign
+# in to the app with the email listed here.
+#
+# Fields:
+#   github_username : your GitHub handle (required, unique)
+#   email           : the email you will sign in with via Google (required)
+#   role            : "user" (default) or "admin"
+# ---------------------------------------------------------------------------
+
+- github_username: Droid-Hub
+  email: lokesh.moondra@sap.com
+  role: admin

@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # Validate the access allowlist whenever it changes on a PR.
+  # Checks the file is valid YAML and that every entry carries the required
+  # fields (github_username + email).
+  # ---------------------------------------------------------------------------
+  validate-allowlist:
+    name: Validate allowlist
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Detect allowlist changes
+        id: changed
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            allowlist:
+              - 'access/allowlist.yaml'
+
+      - name: Set up Python
+        if: steps.changed.outputs.allowlist == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install PyYAML
+        if: steps.changed.outputs.allowlist == 'true'
+        run: pip install pyyaml
+
+      - name: Validate access/allowlist.yaml
+        if: steps.changed.outputs.allowlist == 'true'
+        run: python -I scripts/validate_allowlist.py
+
+  # ---------------------------------------------------------------------------
+  # Build the web app on every PR.
+  # ---------------------------------------------------------------------------
+  web-build:
+    name: Web build
+    runs-on: ubuntu-latest
+    continue-on-error: false
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install dependencies
+        # Prefer a clean, reproducible install from the lockfile.
+        # Fallback note: if web/ has no package-lock.json yet, replace the
+        # command below with `npm install`.
+        run: npm ci
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        run: npm run build

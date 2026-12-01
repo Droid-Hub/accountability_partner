@@ -1,0 +1,26 @@
+Id,Name,Shape Library,Page ID,Contained By,Group,Line Source,Line Destination,Source Arrow,Destination Arrow,Status,Text Area 1
+1,User (browser),Standard,1,,,,,,,,User signs in with Google and uses the app in a browser
+2,React App (Vercel),Standard,1,,,,,,,,React + Vite + TypeScript SPA hosted on Vercel
+3,Supabase Auth (Google OAuth),Standard,1,,,,,,,,Google OAuth sign-in; issues JWT used by RLS
+4,Postgres + RLS,Standard,1,,,,,,,,Supabase Postgres with Row-Level Security (owner-scoped + is_approved)
+5,Realtime,Standard,1,,,,,,,,Supabase Realtime broadcasts changes on goals / tasks / incentive_ledger
+6,Edge Function: chat,Standard,1,,,,,,,,LLM chat assistant; tool-calling CRUD with SMART enforcement
+7,Edge Function: calendar-sync,Standard,1,,,,,,,,Creates / updates Google Calendar reminders from tasks
+8,Gemini API,Standard,1,,,,,,,,Google Gemini (free tier) behind a swappable LLMProvider
+9,Google Calendar API,Standard,1,,,,,,,,External Google Calendar for task reminders (RRULE)
+10,GitHub Repo (allowlist.yaml),Standard,1,,,,,,,,Access requests via PR editing access/allowlist.yaml
+11,GitHub Action (provision-access),Standard,1,,,,,,,,On merge to main: upserts/deletes allowlist rows via service role
+12,,,1,,,1,2,None,Arrow,,User opens React app
+13,,,1,,,2,3,None,Arrow,,Sign in (Google OAuth)
+14,,,1,,,2,4,None,Arrow,,Read / write own rows (RLS enforced)
+15,,,1,,,5,2,None,Arrow,,Realtime subscribe (goals / tasks / ledger)
+16,,,1,,,4,5,None,Arrow,,Change events published to Realtime
+17,,,1,,,2,6,None,Arrow,,Chat message to assistant
+18,,,1,,,6,8,None,Arrow,,LLM request (tool-calling)
+19,,,1,,,6,4,None,Arrow,,CRUD on goals / tasks (SMART validated)
+20,,,1,,,2,7,None,Arrow,,Request calendar sync for a task
+21,,,1,,,7,9,None,Arrow,,Create / update calendar event (RRULE)
+22,,,1,,,7,4,None,Arrow,,Store calendar_event_id on task
+23,,,1,,,1,10,None,Arrow,,Open PR editing allowlist.yaml
+24,,,1,,,10,11,None,Arrow,,Merge to main triggers Action
+25,,,1,,,11,4,None,Arrow,,Upsert / delete allowlist (service role)
