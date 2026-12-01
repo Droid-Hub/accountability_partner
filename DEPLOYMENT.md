@@ -30,13 +30,17 @@ You will set up four things, in this order:
    - The **Reference ID** (in **Settings → General**, e.g. `abcd1234`) → used by `supabase link`
 
 ### 1b. Apply the database schema
-From the repo root:
+From the repo root (the folder containing `supabase/`, **not** `web/`):
 ```bash
 supabase login                       # opens browser, pastes an access token
 supabase link --project-ref <your-reference-id>
-supabase db push                     # applies supabase/migrations/0001_init.sql
+supabase db push --remote            # applies supabase/migrations/0001_init.sql to the cloud project
 ```
 This creates all tables, enums, RLS policies, the `is_approved()` helper, and enables Realtime.
+
+> **Supabase CLI v3+ notes:**
+> - `supabase db push` defaults to a **local** Docker database. Pass **`--remote`** to target your linked cloud project (or `supabase db push --remote=<ref>`). It will prompt for the database password you set at project creation (or pass `-p '<password>'`).
+> - If `supabase/config.jsonc` (or `config.toml`) is missing, run `supabase init` once — it only adds the config file and leaves `migrations/` and `functions/` untouched.
 
 > Verify in the Supabase dashboard → **Table Editor**: you should see `allowlist`, `profiles`, `goals`, `tasks`, `incentives`, `incentive_ledger`, `chat_messages`.
 
