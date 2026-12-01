@@ -9,40 +9,51 @@ You will set up four things, in this order:
 3. [GitHub](#3-github-actions-secrets-allowlist-provisioning) — Actions secrets for allowlist provisioning
 4. [Vercel](#4-vercel-frontend) — the frontend
 
-> **Prerequisites:** a GitHub account (you have `Droid-Hub`), Node 20+, and the Supabase CLI:
+> **Prerequisites:** a GitHub account (you have `Droid-Hub`), Node 20+, and the Supabase CLI.
+>
+> **Install the Supabase CLI with Homebrew** (macOS) — *not* npm:
 > ```bash
-> npm install -g supabase       # or: brew install supabase/tap/supabase
-> supabase --version
+> brew install supabase/tap/supabase
+> supabase --version          # expect 3.x+
 > ```
+> ⚠️ `npm install -g supabase` is **deprecated and does not install a working binary** — it drops a non-functional stub and `supabase` won't be found on your PATH. If you ran it, undo with `npm uninstall -g supabase` and use brew. (Non-macOS: see <https://github.com/supabase/cli#install-the-cli>.)
+>
+> **Command directory rule:** run every `supabase ...` command from the **repo root** (the folder that contains `supabase/`). Run every `npm ...` command from **`web/`**. Mixing these up is the most common early mistake.
 
 ---
 
 ## 1. Supabase (database + edge functions)
 
-### 1a. Create the project
-1. Go to <https://supabase.com> → sign in → **New project**.
-2. Name it `accountability-partner`, choose a region near you, set a database password (save it).
-3. Wait ~2 min for provisioning.
-4. In **Project Settings → API**, copy these — you'll need them repeatedly:
+### 1a. Create the organization and project
+1. Go to <https://supabase.com> → sign in (GitHub login is easiest).
+2. **Create an organization you own.** If you land in an org where **"New project" is greyed out with "You need additional permissions to create a project,"** you're a member of someone else's org, not an owner. Use the org dropdown (top-left) → **New organization** → name it (e.g. `lokesh-personal`), plan **Free** → then create the project inside *that* org.
+3. **New project** → name `accountability-partner`, choose a region near you, set a database password (**save it** — it can only be reset, not recovered).
+4. Wait ~2 min for provisioning.
+5. In **Project Settings → API**, copy these — you'll need them repeatedly:
    - **Project URL** → this is `SUPABASE_URL` / `VITE_SUPABASE_URL` (e.g. `https://abcd1234.supabase.co`)
    - **`anon` `public` key** → `VITE_SUPABASE_ANON_KEY` (safe in the browser)
    - **`service_role` key** → `SUPABASE_SERVICE_ROLE_KEY` (**secret — server/CI only, never in the frontend**)
-   - The **Reference ID** (in **Settings → General**, e.g. `abcd1234`) → used by `supabase link`
+   - The **Reference ID** (in **Settings → General**, also the subdomain of your Project URL, e.g. `abcd1234`) → used by `supabase link`
 
 ### 1b. Apply the database schema
 From the repo root (the folder containing `supabase/`, **not** `web/`):
 ```bash
 supabase login                       # opens browser, pastes an access token
+supabase init                        # creates supabase/config.jsonc if missing (safe — see note)
 supabase link --project-ref <your-reference-id>
 supabase db push --remote            # applies supabase/migrations/0001_init.sql to the cloud project
 ```
-This creates all tables, enums, RLS policies, the `is_approved()` helper, and enables Realtime.
+`db push --remote` lists the migration, asks you to confirm, then prompts for the database password from step 1a. This creates all tables, enums, RLS policies, the `is_approved()` helper, and enables Realtime.
 
 > **Supabase CLI v3+ notes:**
-> - `supabase db push` defaults to a **local** Docker database. Pass **`--remote`** to target your linked cloud project (or `supabase db push --remote=<ref>`). It will prompt for the database password you set at project creation (or pass `-p '<password>'`).
-> - If `supabase/config.jsonc` (or `config.toml`) is missing, run `supabase init` once — it only adds the config file and leaves `migrations/` and `functions/` untouched.
+> - `supabase db push` defaults to a **local** Docker database (you'll see `failed to connect to 127.0.0.1:54322` if Docker isn't running). Pass **`--remote`** to target your linked cloud project (or `supabase db push --remote=<ref>`). Pass the password inline with `-p '<password>'` to skip the prompt.
+> - The v3 CLI writes **`supabase/config.jsonc`** (older versions used `config.toml`). `supabase init` only adds that config file (plus a local `supabase/.gitignore`) and leaves your `migrations/` and `functions/` untouched. Both config files are safe to commit — they contain `env(...)` placeholders, not secrets.
 
-> Verify in the Supabase dashboard → **Table Editor**: you should see `allowlist`, `profiles`, `goals`, `tasks`, `incentives`, `incentive_ledger`, `chat_messages`.
+> Verify the push landed:
+> ```bash
+> supabase migration list --remote    # local and remote columns should both show 0001
+> ```
+> Or in the dashboard → **Table Editor**: you should see `allowlist`, `profiles`, `goals`, `tasks`, `incentives`, `incentive_ledger`, `chat_messages`.
 
 ### 1c. Set the Gemini key as an Edge Function secret
 Get a free key at <https://aistudio.google.com/apikey>, then:
@@ -100,6 +111,8 @@ In the repo → **Settings → Secrets and variables → Actions → New reposit
 | `SUPABASE_URL` | your Project URL (`https://<ref>.supabase.co`) |
 | `SUPABASE_SERVICE_ROLE_KEY` | the `service_role` key from step 1a |
 
+> **Expected:** until you add these two secrets, the `provision-access` workflow run (triggered by pushing `allowlist.yaml` or the workflow to `main`) **fails with `SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be set` (exit code 2)**. That red ❌ is harmless and expected at this stage — the secrets come from a Supabase project that must exist first. Once the secrets are set, re-run it from **Actions → Provision access → Re-run jobs**, or just merge the next `allowlist.yaml` change.
+
 > Test it: edit `access/allowlist.yaml` on a branch, open a PR (CI validates the YAML), merge it, then watch **Actions → Provision access**. Your entry should appear in the `allowlist` table.
 
 ---
@@ -149,3 +162,16 @@ In the repo → **Settings → Secrets and variables → Actions → New reposit
 | `service_role` key | — | `SUPABASE_SERVICE_ROLE_KEY` | — | — |
 | `GEMINI_API_KEY` | `supabase secrets set` | — | — | (from AI Studio) |
 | Google Client ID/Secret | Auth → Providers | — | — | (created here) |
+
+---
+
+## Troubleshooting (issues we actually hit)
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| `zsh: command not found: supabase` after `npm install -g supabase` | The npm package is deprecated and installs a non-working stub, not on your PATH | `npm uninstall -g supabase`, then `brew install supabase/tap/supabase` |
+| `You need additional permissions to create a project` | Logged into an org you don't own | Create your **own** organization (org dropdown → New organization), then create the project in it |
+| `failed to connect to 127.0.0.1:54322 … Make sure Docker is running` on `supabase db push` | CLI v3 defaults `db push` to the **local** DB | Add `--remote`: `supabase db push --remote` |
+| `supabase link` / `db push` can't find the project config | No `supabase/config.jsonc` yet | Run `supabase init` once (adds config only) |
+| `git push` rejected: *refusing to allow an OAuth App to … workflow … without `workflow` scope* | `gh` token lacks the `workflow` scope needed to push `.github/workflows/*` | `gh auth refresh -h github.com -s workflow`, then push again |
+| `provision-access` Action fails: `SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be set` | GitHub Actions secrets not added yet | Add the two secrets (step 3), then re-run the workflow |
