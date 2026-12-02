@@ -29,11 +29,13 @@ You will set up four things, in this order:
 2. **Create an organization you own.** If you land in an org where **"New project" is greyed out with "You need additional permissions to create a project,"** you're a member of someone else's org, not an owner. Use the org dropdown (top-left) → **New organization** → name it (e.g. `lokesh-personal`), plan **Free** → then create the project inside *that* org.
 3. **New project** → name `accountability-partner`, choose a region near you, set a database password (**save it** — it can only be reset, not recovered).
 4. Wait ~2 min for provisioning.
-5. In **Project Settings → API**, copy these — you'll need them repeatedly:
-   - **Project URL** → this is `SUPABASE_URL` / `VITE_SUPABASE_URL` (e.g. `https://abcd1234.supabase.co`)
-   - **`anon` `public` key** → `VITE_SUPABASE_ANON_KEY` (safe in the browser)
-   - **`service_role` key** → `SUPABASE_SERVICE_ROLE_KEY` (**secret — server/CI only, never in the frontend**)
+5. In **Project Settings → API Keys** (the page is now **Settings → API Keys**, e.g. `.../settings/api-keys`, *not* the old "Settings → API"), copy these — you'll need them repeatedly. Supabase **renamed the keys** in late 2025; either the new or the legacy key works for this app:
+   - **Project URL** → this is `SUPABASE_URL` / `VITE_SUPABASE_URL` (e.g. `https://abcd1234.supabase.co`). Find it under **Settings → API** / **Data API**.
+   - **Publishable key** (`sb_publishable_...`) — formerly the **`anon` public** key (`eyJ...`) → `VITE_SUPABASE_ANON_KEY` (safe in the browser)
+   - **Secret key** (`sb_secret_...`) — formerly the **`service_role`** key → `SUPABASE_SERVICE_ROLE_KEY` (**secret — server/CI only, never in the frontend**)
    - The **Reference ID** (in **Settings → General**, also the subdomain of your Project URL, e.g. `abcd1234`) → used by `supabase link`
+
+   > Legacy `anon`/`service_role` JWT keys (long `eyJ...` strings) still exist under a **Legacy API keys** tab and work identically until Supabase deprecates them (planned early 2027). Use whichever you find.
 
 ### 1b. Apply the database schema
 From the repo root (the folder containing `supabase/`, **not** `web/`):
@@ -162,8 +164,8 @@ In the repo → **Settings → Secrets and variables → Actions → New reposit
 | Value | Supabase | GitHub Actions | Vercel | Google Console |
 |---|:--:|:--:|:--:|:--:|
 | Project URL | — | `SUPABASE_URL` | `VITE_SUPABASE_URL` | redirect URI host |
-| `anon` key | — | — | `VITE_SUPABASE_ANON_KEY` | — |
-| `service_role` key | — | `SUPABASE_SERVICE_ROLE_KEY` | — | — |
+| Publishable / `anon` key | — | — | `VITE_SUPABASE_ANON_KEY` | — |
+| Secret / `service_role` key | — | `SUPABASE_SERVICE_ROLE_KEY` | — | — |
 | `GEMINI_API_KEY` | `supabase secrets set` | — | — | (from AI Studio) |
 | Google Client ID/Secret | Auth → Providers | — | — | (created here) |
 
