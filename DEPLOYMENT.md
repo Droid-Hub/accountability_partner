@@ -128,6 +128,7 @@ In the repo → **Settings → Secrets and variables → Actions → New reposit
 1. <https://vercel.com> → **Add New → Project** → import `Droid-Hub/accountability_partner`.
 2. **Root Directory:** set to `web`.
 3. Framework preset: **Vite** (auto-detected). Build command `npm run build`, output `dist` (defaults are correct).
+   > **Skip the "Optional Integrations → Supabase" offer.** That integration spins up a *new* Supabase project — you already have one (`zmoszkokgokhcdrgwolz`) with your schema. Don't add it; just set the two env vars below manually.
 4. **Environment Variables** — add:
    | Name | Value |
    |---|---|
